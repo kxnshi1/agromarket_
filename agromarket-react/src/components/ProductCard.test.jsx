@@ -49,3 +49,18 @@ describe("ProductCard", () => {
     expect(screen.getByText(/в корзине: 1/i)).toBeInTheDocument();
   });
 });
+
+describe("ProductCard — отзывы (ЛР14)", () => {
+  test("отзывы не грузятся, пока их не открыли; кнопка «Отзывы» раскрывает и скрывает блок", async () => {
+    const user = userEvent.setup();
+    renderWithProviders(<ProductCard product={honey} />);
+    expect(screen.queryByRole("region", { name: /отзывы/i })).not.toBeInTheDocument();
+
+    await user.click(screen.getByRole("button", { name: /^отзывы/i }));
+    expect(await screen.findByRole("region", { name: "Отзывы: Мёд алтайский" })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: /скрыть отзывы/i })).toHaveAttribute("aria-expanded", "true");
+
+    await user.click(screen.getByRole("button", { name: /скрыть отзывы/i }));
+    expect(screen.queryByRole("region", { name: /отзывы/i })).not.toBeInTheDocument();
+  });
+});

@@ -179,6 +179,7 @@ function App() {
                 product={product}
                 featured={product.id === 1}
                 isAdmin={user?.role === "admin"}
+                user={user}
                 onStockSaved={() => setRevision((v) => v + 1)}
               />
             ))}

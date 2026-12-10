@@ -40,6 +40,17 @@ jobs:
           cache: npm
           cache-dependency-path: agromarket-server/package-lock.json
       - run: npm ci
+      # ЛР14: все миграции на ЧИСТУЮ базу, дважды. Забытая или сломанная 014 найдётся в PR, а не на защите.
+      # Пароль postgres здесь не секрет: база живёт несколько минут внутри CI и не связана с Neon.
+      - name: Схема и все миграции на чистую базу (дважды)
+        env:
+          PGPASSWORD: postgres
+          DATABASE_URL: postgres://postgres:postgres@localhost:5432/agromarket_clean
+        run: |
+          psql -h localhost -U postgres -c "CREATE DATABASE agromarket_clean"
+          node db/migrate.js
+          node db/migrate.js
+          psql -h localhost -U postgres -d agromarket_clean -c "SELECT count(*) FROM reviews"
       - run: npm test
       - run: npm run coverage
   frontend:
