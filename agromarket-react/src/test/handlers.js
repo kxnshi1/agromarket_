@@ -64,4 +64,24 @@ export const handlers = [
   }),
 
   http.post("*/api/orders", () => HttpResponse.json({ id: 5 }, { status: 201 })),
+
+  // --- ЛР14: отзывы. Ответы — ровно как в API-контракте из issue ---
+  http.get("*/api/products/:id/reviews", () =>
+    HttpResponse.json({
+      average: 4.5,
+      count: 2,
+      canReview: false,
+      items: [
+        { id: 1, rating: 5, text: "Очень вкусный мёд", authorName: "Данияр", created_at: "2026-12-01T10:00:00Z", mine: false },
+        { id: 2, rating: 4, text: "", authorName: "Мадина", created_at: "2026-12-02T10:00:00Z", mine: false },
+      ],
+    }),
+  ),
+  http.post("*/api/products/:id/reviews", () =>
+    HttpResponse.json(
+      { id: 3, rating: 5, text: "ок", authorName: "Айгерим", created_at: "2026-12-03T10:00:00Z", mine: true },
+      { status: 201 },
+    ),
+  ),
+  http.delete("*/api/reviews/:id", () => new HttpResponse(null, { status: 204 })),
 ];

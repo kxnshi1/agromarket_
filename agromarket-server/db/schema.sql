@@ -1,3 +1,4 @@
+DROP TABLE IF EXISTS reviews;
 DROP TABLE IF EXISTS shop_order_items;
 DROP TABLE IF EXISTS shop_orders;
 DROP TABLE IF EXISTS orders;
@@ -11,3 +12,6 @@ CREATE TABLE shop_orders (id SERIAL PRIMARY KEY,buyer_id INTEGER NOT NULL REFERE
 CREATE TABLE shop_order_items (order_id INTEGER NOT NULL REFERENCES shop_orders(id) ON DELETE CASCADE,product_id INTEGER NOT NULL REFERENCES products(id),quantity INTEGER NOT NULL CHECK(quantity>0),price INTEGER NOT NULL CHECK(price>=0),PRIMARY KEY(order_id,product_id));
 CREATE INDEX shop_orders_buyer_id_idx ON shop_orders(buyer_id);
 CREATE INDEX shop_order_items_product_id_idx ON shop_order_items(product_id);
+-- Отзывы (ЛР14). Те же таблицы создаёт db/migrations/014_reviews.sql
+CREATE TABLE reviews (id SERIAL PRIMARY KEY,product_id INTEGER NOT NULL REFERENCES products(id) ON DELETE CASCADE,user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,rating SMALLINT NOT NULL CHECK(rating BETWEEN 1 AND 5),text TEXT NOT NULL DEFAULT '' CHECK(char_length(text)<=500),created_at TIMESTAMPTZ NOT NULL DEFAULT now(),CONSTRAINT reviews_product_user_key UNIQUE(product_id,user_id));
+CREATE INDEX reviews_product_id_idx ON reviews(product_id,created_at DESC);

@@ -9,6 +9,7 @@ import productsRouter from "./routes/products.js";
 import ordersRouter from "./routes/orders.js";
 import shopOrdersRouter from "./routes/shopOrders.js";
 import categoriesRouter from "./routes/categories.js";
+import reviewsRouter from "./routes/reviews.js";
 const app = express();
 
 // Версия = первые 7 символов коммита. Render сам кладёт SHA в RENDER_GIT_COMMIT
@@ -52,13 +53,14 @@ app.get("/api/health", async (req, res) => {
   }
 });
 app.get("/api/about", (req, res) =>
-  res.json({ name: "АгроМаркет", version: "1.1", author: "Студент 2 курса" }),
+  res.json({ name: "АгроМаркет", version: "1.2", author: "Студент 2 курса" }),
 );
 app.use("/api/auth", authRouter);
 app.use("/api/products", productsRouter);
 app.use("/api/orders", ordersRouter); // оптовые заявки с формы (ЛР7)
 app.use("/api/shop-orders", shopOrdersRouter); // заказы корзины (ЛР13)
 app.use("/api/categories", categoriesRouter);
+app.use("/api", reviewsRouter); // отзывы на товары (ЛР14): /products/:id/reviews и /reviews/:id
 app.use((req, res) =>
   res
     .status(404)

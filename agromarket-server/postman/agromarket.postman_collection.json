@@ -712,6 +712,166 @@
           }
         }
       ]
+    },
+    {
+      "name": "22 Отзывы товара (гость)",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{baseUrl}}/products/{{reviewProductId}}/reviews",
+        "auth": {
+          "type": "noauth"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 200',()=>pm.response.to.have.status(200));",
+              "pm.test('есть count и items',()=>{const b=pm.response.json();pm.expect(b).to.have.property('count');pm.expect(b.items).to.be.an('array');});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "23 Отзыв без токена",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{baseUrl}}/products/{{reviewProductId}}/reviews",
+        "body": {
+          "mode": "raw",
+          "raw": "{\"rating\": 5, \"text\": \"Без входа\"}"
+        },
+        "auth": {
+          "type": "noauth"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 401',()=>pm.response.to.have.status(401));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "24 Отзыв без покупки",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{baseUrl}}/products/{{reviewProductId}}/reviews",
+        "body": {
+          "mode": "raw",
+          "raw": "{\"rating\": 5, \"text\": \"Не покупал\"}"
+        },
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{userToken}}",
+              "type": "string"
+            }
+          ]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 403',()=>pm.response.to.have.status(403));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "25 Оценка вне 1–5",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{baseUrl}}/products/{{reviewProductId}}/reviews",
+        "body": {
+          "mode": "raw",
+          "raw": "{\"rating\": 9}"
+        },
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{userToken}}",
+              "type": "string"
+            }
+          ]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 400',()=>pm.response.to.have.status(400));",
+              "pm.test('есть details',()=>pm.expect(pm.response.json().details[0].field).to.eql('rating'));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "26 Удалить чужой/несуществующий отзыв",
+      "request": {
+        "method": "DELETE",
+        "header": [],
+        "url": "{{baseUrl}}/reviews/2147483000",
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{userToken}}",
+              "type": "string"
+            }
+          ]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 404',()=>pm.response.to.have.status(404));"
+            ]
+          }
+        }
+      ]
     }
   ],
   "variable": [
@@ -750,6 +910,10 @@
     {
       "key": "userEmail",
       "value": ""
+    },
+    {
+      "key": "reviewProductId",
+      "value": "1"
     }
   ]
 }

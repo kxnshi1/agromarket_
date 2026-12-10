@@ -44,3 +44,18 @@ export async function stockOf(id) {
   const res = await request(app).get(`/api/products/${id}`).expect(200);
   return res.body.stock;
 }
+
+// --- ЛР14: помощники для тестов отзывов ---
+// Покупатель реально покупает товар через API: отзыв разрешён только после такого заказа.
+// Возвращает ответ с заказом (id нужен, чтобы потом отменить его)
+export async function buyProduct(buyer, product, quantity = 1) {
+  const res = await request(app)
+    .post("/api/shop-orders")
+    .set("Authorization", bearer(buyer.token))
+    .send({
+      items: [{ productId: product.id, quantity }],
+      address: "Астана, ул. Женис, 62",
+    })
+    .expect(201);
+  return res.body;
+}

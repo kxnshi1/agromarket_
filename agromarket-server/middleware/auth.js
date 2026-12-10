@@ -27,3 +27,20 @@ export function requireRole(role) {
     next();
   };
 }
+
+// Токен необязателен: вошедшему покупателю отдаём больше данных (свой отзыв, право писать),
+// гость и просроченный токен — просто «аноним», без ошибки 401.
+export function optionalAuth(req, res, next) {
+  const match = /^Bearer (\S+)$/i.exec(req.headers.authorization || "");
+  if (match) {
+    try {
+      const payload = jwt.verify(match[1], process.env.JWT_SECRET, {
+        algorithms: ["HS256"],
+      });
+      req.user = { id: Number(payload.sub), role: payload.role };
+    } catch {
+      /* плохой токен = гость */
+    }
+  }
+  next();
+}

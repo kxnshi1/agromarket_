@@ -1,12 +1,20 @@
 ## Что сделано
--
+Closes #
 
 ## Как проверить
 1. Создать agromarket_test, настроить agromarket-server/.env.test.
-2. В agromarket-server: npm ci, npm test, npm run coverage.
-3. В agromarket-react: npm ci, npm run build.
+2. Если есть миграция: `npm run db:migrate-sql -- db/migrations/014_reviews.sql` (повторяемая, второй запуск тоже без ошибок).
+3. В agromarket-server: npm ci, npm test, npm run coverage.
+4. В agromarket-react: npm ci, npm run test:run, npm run build.
 
-## Чек-лист
+## Чек-лист автора
+- [ ] Тесты добавлены и проходят локально
+- [ ] Входные данные проверяются (валидация), права — на сервере
+- [ ] Нет секретов, console.log и закомментированного кода
+- [ ] Есть миграция? Указано, как её применить
+- [ ] ИИ использовался: нет / да — для чего:
+
+## Чек-лист проекта
 - [ ] CI зелёный
 - [ ] Проверены 400, 401, 403, 404, 409
 - [ ] Нет .env, настоящих паролей и токенов
