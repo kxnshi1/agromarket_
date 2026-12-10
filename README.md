@@ -309,6 +309,20 @@ Expected — ожидаемый результат теста, Received — фа
 
 Документация инструментов: [Vitest coverage](https://vitest.dev/config/coverage), [fileParallelism](https://vitest.dev/config/fileparallelism), [setup-node](https://github.com/actions/setup-node), [PGlite Socket](https://github.com/electric-sql/pglite/tree/main/packages/pglite-socket).
 
+## Что сделано в ЛР14 (итоговая фича: отзывы на товары, v1.2.0)
+
+План, три таблицы (схема, контракт, экраны), сценарий демонстрации и ответы — [docs/LAB14.md](docs/LAB14.md).
+
+- **БД:** миграция `agromarket-server/db/migrations/014_reviews.sql` — таблица `reviews` (CHECK оценки 1–5 и длины текста, UNIQUE (товар, пользователь), каскадное удаление). Повторяемая, только добавляет.
+- **API:**
+  - `GET /api/products/:id/reviews` — все; среднее, количество, `canReview`, `mine`.
+  - `POST /api/products/:id/reviews` — только покупатель товара (не отменённый заказ): 400 / 401 / 403 / 404 / 409.
+  - `DELETE /api/reviews/:id` — автор или администратор; чужое — 404.
+- **React:** `ReviewsSection` в карточке товара (кнопка «Отзывы»): загрузка, пусто, ошибка, список, форма, удаление.
+- **Тесты:** сервер `tests/reviews.test.js`; клиент `ReviewsSection.test.jsx` (MSW) и E2E `e2e/reviews.spec.js`.
+- **CI:** шаг «Схема и все миграции на чистую базу (дважды)» в `.github/workflows/ci.yml`.
+- **Использование ИИ:** код, тесты и документация фичи подготовлены с помощью Claude; перед защитой нужно прогнать тесты у себя и разобрать каждую строку.
+
 ## Что сделано в ЛР13 (заказы: от задачи до продакшена)
 
 Подробный пошаговый план и ручные шаги (issue, Neon, релиз) — [docs/LAB13.md](docs/LAB13.md).
